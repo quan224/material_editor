@@ -47,6 +47,7 @@ private:
     void createRenderPass();  // 创建渲染通道
     void createGraphicsPipeline();  // 图形管线（着色器+固定功能，10-13 课在此展开）
     bool isDeviceSuitable(VkPhysicalDevice device);  // 设备够不够格：独显+几何着色器+族齐+swapchain 扩展
+    void createFramebuffers();  // 创建帧缓冲
     bool checkDeviceExtensionSupport(VkPhysicalDevice device);  // 设备扩展在不在（VK_KHR_swapchain）
     SwapChainSupportDetails querySwapChainSupport(VkPhysicalDevice device);  // 问 surface 能力三筐（六次两段式）
     VkSurfaceFormatKHR chooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availavleFormats);  // 三选①格式（B8G8R8A8_SRGB）
@@ -74,4 +75,6 @@ private:
     VkDevice device;
     VkQueue graphicsQueue;  // 图形队列
     VkQueue presentQueue;   // 呈现队列
+    std::vector<VkFramebuffer> swapChainFramebuffers;  // 帧缓冲
+    VkCommandPool commandPool;  // 缓冲池
 };

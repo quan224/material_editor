@@ -121,6 +121,7 @@ void HelloTriangleApplication::init_vulkan() {
     createImageViews();
     createRenderPass();
     createGraphicsPipeline();
+    createFramebuffers();
 }
 
 // 创建实例：与 Vulkan 的会话起点（装载驱动、启用扩展与验证层）
@@ -511,6 +512,24 @@ void HelloTriangleApplication::createGraphicsPipeline(){
     vkDestroyShaderModule(device, fragShaderModule, nullptr);
 }
 
+void HelloTriangleApplication::createFramebuffers(){
+    swapChainFramebuffers.resize(swapChainImageViews.size());
+    for(size_t i = 0;i<swapChainImageViews.size();i++){
+        VkImageView attachments[] = {swapChainImageViews[i]};
+        VkFramebufferCreateInfo framebufferInfo{};
+        framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+        framebufferInfo.renderPass = renderPass;
+        framebufferInfo.attachmentCount = 1;
+        framebufferInfo.pAttachments = attachments;
+        framebufferInfo.width = swapChainExtent.width;
+        framebufferInfo.height = swapChainExtent.height;
+        framebufferInfo.layers = 1;
+    }
+    if(vkCreateFramebuffer(device, &VkFramebufferCreateInfo, nullptr, &swapChainFramebuffers[i])!=VK_SUCCESS){
+        throw std::runtime_error("failed to create framebuffer!")
+    }
+}
+
 VkShaderModule HelloTriangleApplication::createShaderModule(const std::vector<char>& code) {
     VkShaderModuleCreateInfo createInfo{};
     createInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
@@ -652,6 +671,10 @@ void HelloTriangleApplication::main_loop() {
 
 // 清理：按依赖逆序销毁（孩子先死，instance 最后）
 void HelloTriangleApplication::clean_up() {
+    for(auto framebuffer:swapChainFramebuffers){
+        vkDestroyFramebuffer(device, framebuffer, nullptr);
+    }
+
     vkDestroyPipeline(device, graphicsPipeline, nullptr);
     vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
     vkDestroyRenderPass(device,renderPass, nullptr);
